@@ -93,4 +93,46 @@ describe 'influxdb_config' do
       it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed) }
     end
   end
+
+  context 'server settings' do
+    recipe do
+      influxdb_config 'default' do
+        http_bind '127.0.0.1:8181'
+        tls_cert '/etc/tls/public.pem'
+        tls_key '/etc/tls/private.pem'
+        tls_minimum_version 'tls-1.3'
+        disable_telemetry_upload false
+        log_filter 'warn'
+      end
+    end
+
+    let(:text) { chef_run.file('/etc/influxdb3/influxdb3-core.conf').content }
+
+    it { expect(text).to include('http-bind = "127.0.0.1:8181"') }
+    it { expect(text).to include('tls-cert = "/etc/tls/public.pem"', 'tls-key = "/etc/tls/private.pem"') }
+    it { expect(text).to include('tls-minimum-version = "tls-1.3"') }
+    it { expect(text).to include('disable-telemetry-upload = false') }
+    it { expect(text).to include('log-filter = "warn"') }
+  end
+
+  context 'incomplete TLS settings' do
+    recipe do
+      influxdb_config 'default' do
+        tls_cert '/etc/tls/public.pem'
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /tls_key/) }
+  end
+
+  context 'overlapping server settings' do
+    recipe do
+      influxdb_config 'default' do
+        http_bind '127.0.0.1:8181'
+        settings 'http-bind' => '127.0.0.1:3000'
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /http-bind/) }
+  end
 end

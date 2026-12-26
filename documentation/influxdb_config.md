@@ -22,6 +22,12 @@ Manages the InfluxDB 3 Core TOML configuration file.
 | `owner` | String | `'root'` | File owner |
 | `group` | String | `'root'` | File group |
 | `mode` | String | `'0644'` | File mode |
+| `http_bind` | String | unset | API listen address and port. |
+| `tls_cert` | String | unset | Server certificate file path. Supply with `tls_key`. |
+| `tls_key` | String | unset | Private key file path. Supply with `tls_cert`. |
+| `tls_minimum_version` | String | unset | `tls-1.2` or `tls-1.3`. |
+| `disable_telemetry_upload` | Boolean | unset | Disable telemetry uploads when true. |
+| `log_filter` | String | unset | Server log level or component filters. |
 
 ## Setting values
 
@@ -39,9 +45,15 @@ influxdb_config 'default'
 ```ruby
 influxdb_config 'default' do
   node_id 'node-a'
-  settings(
-    'http-bind' => '0.0.0.0:8181',
-    'disable-telemetry' => true
-  )
+  http_bind '127.0.0.1:8181'
+  tls_cert '/etc/tls/public.pem'
+  tls_key '/etc/tls/private.pem'
+  tls_minimum_version 'tls-1.3'
+  log_filter 'warn'
+  disable_telemetry_upload true
 end
 ```
+
+Install TLS files separately and grant the service read access.
+Omitted options keep the [server defaults](https://docs.influxdata.com/influxdb3/core/reference/config-options/).
+Use either the explicit property or its hyphenated key in `settings`. Specifying both raises an error.

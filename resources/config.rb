@@ -10,6 +10,12 @@ property :object_store, String, default: 'file'
 property :data_dir, String, default: '/var/lib/influxdb3/data'
 property :plugin_dir, String, default: '/var/lib/influxdb3/plugins'
 property :node_id, String, default: 'primary-node'
+property :http_bind, String, regex: /\S/
+property :tls_cert, String, regex: /\S/
+property :tls_key, String, regex: /\S/
+property :tls_minimum_version, String, equal_to: %w(tls-1.2 tls-1.3)
+property :disable_telemetry_upload, [true, false]
+property :log_filter, String, regex: /\S/
 property :settings, Hash, default: {}
 property :owner, String, default: 'root'
 property :group, String, default: 'root'
@@ -45,6 +51,17 @@ end
 action_class do
   RESERVED_SETTINGS = %w(object-store data-dir plugin-dir node-id).freeze
 
+  def server_settings
+    {
+      'http-bind' => new_resource.http_bind,
+      'tls-cert' => new_resource.tls_cert,
+      'tls-key' => new_resource.tls_key,
+      'tls-minimum-version' => new_resource.tls_minimum_version,
+      'disable-telemetry-upload' => new_resource.disable_telemetry_upload,
+      'log-filter' => new_resource.log_filter,
+    }.compact
+  end
+
   def config_content
     lines = [
       '# Managed by Chef. Local changes will be overwritten.',
@@ -54,7 +71,7 @@ action_class do
       setting_line('node-id', new_resource.node_id),
     ]
 
-    sorted_settings(new_resource.settings).each do |key, value|
+    sorted_settings(new_resource.settings.merge(server_settings)).each do |key, value|
       lines << setting_line(key.to_s, value)
     end
 
@@ -104,7 +121,11 @@ action_class do
   end
 
   def validate_settings!
-    conflicts = new_resource.settings.keys.map { |key| key.to_s.split('.').first } & RESERVED_SETTINGS
+    if new_resource.tls_cert.nil? != new_resource.tls_key.nil?
+      raise Chef::Exceptions::ValidationFailed, 'Supply tls_cert and tls_key together'
+    end
+
+    conflicts = new_resource.settings.keys.map { |key| key.to_s.split('.').first } & (RESERVED_SETTINGS + server_settings.keys)
     return if conflicts.empty?
 
     raise Chef::Exceptions::ValidationFailed,
