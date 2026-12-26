@@ -56,4 +56,41 @@ describe 'influxdb_config' do
 
     it { is_expected.to delete_file('/etc/influxdb3/influxdb3-core.conf') }
   end
+
+  context 'structured settings' do
+    recipe do
+      influxdb_config 'default' do
+        settings(
+          'tags' => { 'site name' => 'ryū', enabled: false },
+          counts: [1, 2],
+          'storage.region' => "west\u007F",
+          'notes' => "line\n👍"
+        )
+      end
+    end
+
+    let(:text) { chef_run.file('/etc/influxdb3/influxdb3-core.conf').content }
+
+    it { expect(text).to include('tags = { enabled = false, "site name" = "ryū" }') }
+    it { expect(text).to include('storage.region = "west\u007F"') }
+    it { expect(text).to include('notes = "line\n👍"') }
+    it { expect(text.index('counts = [1, 2]')).to be < text.index('notes =') }
+  end
+
+  [
+    { 'bad' => Float::INFINITY },
+    { 'bad' => 2**63 },
+    { 'bad' => nil },
+    { 'node-id' => 'duplicate' },
+  ].each do |options|
+    context "invalid settings #{options}" do
+      recipe do
+        influxdb_config 'default' do
+          settings options
+        end
+      end
+
+      it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed) }
+    end
+  end
 end
