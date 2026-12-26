@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the influxdb cookbook.
 
+## [1.0.1](https://github.com/sous-chefs/influxdb/compare/v1.0.0...v1.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* render structured InfluxDB settings as valid TOML ([#42](https://github.com/sous-chefs/influxdb/issues/42)) ([3a34b1e](https://github.com/sous-chefs/influxdb/commit/3a34b1eb6844d5b3522b8497bafa85c3c242a034))
+
 ## [1.0.0](https://github.com/sous-chefs/influxdb/compare/v0.1.10...v1.0.0) (2026-05-19)
 
 
