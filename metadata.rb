@@ -11,7 +11,9 @@ chef_version     '>= 15.3'
 source_url 'https://github.com/sous-chefs/influxdb'
 issues_url 'https://github.com/sous-chefs/influxdb/issues'
 
-depends 'gpg'
+# gpg_install declares yum_epel even when its platform guard skips the action.
+depends 'gpg', '>= 3.0'
+depends 'yum-epel', '>= 6.0'
 
 supports 'almalinux', '>= 8.0'
 supports 'amazon', '>= 2023.0'

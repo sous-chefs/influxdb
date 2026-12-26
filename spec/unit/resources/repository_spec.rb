@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 describe 'influxdb_repository' do
-  step_into :influxdb_repository
+  step_into :influxdb_repository, :gpg_install
 
   context 'on Ubuntu' do
     platform 'ubuntu', '24.04'

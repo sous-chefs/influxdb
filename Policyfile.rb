@@ -6,9 +6,6 @@ default_source :supermarket
 
 run_list 'test::default'
 
-# gpg 2.1.1 includes yum-epel::default on RPM hosts. Version 6 removed it.
-cookbook 'yum-epel', '~> 5.0'
-
 cookbook 'influxdb', path: '.'
 cookbook 'test', path: './test/cookbooks/test'
 
